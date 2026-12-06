@@ -7,31 +7,107 @@ import java.util.*;
 public class Huffman {
 
    private class midPoint {
-      public midPoint left;
-      public midPoint right;
+      public midPoint left = null;
+      public midPoint right = null;
       public int sum;
-      public String s;
+      public String string;
+
+      midPoint (int sum, String string) {
+         this.sum = sum;
+         this.string = string;
+      }
+
+      public void addPoints(midPoint left, midPoint right) {
+         this.left = left;
+         this.right = right;
+      }
    }
 
    private class Tree {
-      public midPoint firstNode;
+      public midPoint firstNode = null;
+      public int length = -1;
 
-      Tree (midPoint firstNode) {
-         this.firstNode = firstNode;
+      public String genWord(byte[] bytes) {
+         if (firstNode == null) {
+            return "";
+         }
+         int counter = 0;
+         StringBuilder a = new StringBuilder();
+         midPoint currentNode = this.firstNode;
+         for (byte b : bytes) {
+            int unsignedByte = b & 0xFF;
+            for (int i = 7; i >= 0; i--) {
+               if (counter++ >= length) return a.toString();
+               int bit = (unsignedByte >> i) & 1;
+               if (bit == 0) {
+                  currentNode = currentNode.left;
+               } else if (bit == 1) {
+                  currentNode = currentNode.right;
+               }
+               if (currentNode.string.length() == 1) {
+                  a.append(currentNode.string);
+                  currentNode = this.firstNode;
+               }
+            }
+         }
+         return a.toString();
       }
 
-      public findLetter(midPoint node) {
-
+      public byte[] genByte(byte[] bytes) {
+         if (firstNode == null) {
+            return "";
+         }
+         int counter = 0;
+         StringBuilder a = new StringBuilder();
+         midPoint currentNode = this.firstNode;
+         for (byte b : bytes) {
+            int unsignedByte = b & 0xFF;
+            for (int i = 7; i >= 0; i--) {
+               if (counter++ >= length) return a.toString();
+               int bit = (unsignedByte >> i) & 1;
+               if (bit == 0) {
+                  currentNode = currentNode.left;
+               } else if (bit == 1) {
+                  currentNode = currentNode.right;
+               }
+               if (currentNode.string.length() == 1) {
+                  a.append(currentNode.string);
+                  currentNode = this.firstNode;
+               }
+            }
+         }
+         return a.toString();
       }
 
-      public findLetter(byte b) {
-
+      public void genNodes(List<midPoint> midPoints) {
+         length = midPoints.size();
+         if (midPoints.isEmpty()) {
+            return;
+         }
+         while (midPoints.size() > 1) {
+            midPoint low = null;
+            midPoint high = null;
+            for (midPoint p : midPoints) {
+               if (low == null || p.sum < low.sum) {
+                  high = low;
+                  low = p;
+               } else if (high == null || p.sum < high.sum) {
+                  high = p;
+               }
+            }
+            midPoint n = new midPoint(high.sum + low.sum, high.string + low.string);
+            n.addPoints(high, low);
+            midPoints.remove(high);
+            midPoints.remove(low);
+            midPoints.add(n);
+         }
+         firstNode = midPoints.getFirst();
       }
    }
 
    // TODO!!! Your instance variables here!
    private byte[] orig;
-   private
+   private Tree t;
 
    /** Constructor to build the Huffman code for a given bytearray.
     * @param original source data
@@ -44,11 +120,7 @@ public class Huffman {
     * @return number of bits
     */
    public int bitLength() {
-      if ( == null) {
-         encode(orig);
-      }
-
-      return 0; // TODO!!!
+      return this.t.length;
    }
 
    private void freqGen(byte[] origData) {
@@ -59,7 +131,14 @@ public class Huffman {
          f.put(ch, f.getOrDefault(ch, 0) + 1);
       }
 
-      for () {}
+      List<midPoint> points = new ArrayList<midPoint>();
+
+      for (Character k : f.keySet()) {
+         points.add(new midPoint(f.get(k) ,k.toString()));
+      }
+      this.t = new Tree();
+      t.genNodes(points);
+
    }
 
 
@@ -69,7 +148,7 @@ public class Huffman {
     */
    public byte[] encode (byte [] origData) {
       freqGen(origData);
-      return null; // TODO!!!
+      return t.genByte();
    }
 
    /** Decoding the byte array using this prefixcode.
@@ -77,7 +156,7 @@ public class Huffman {
     * @return decoded data (hopefully identical to original)
     */
    public byte[] decode (byte[] encodedData) {
-      return null; // TODO!!!
+      return t.genWord(encodedData).getBytes();
    }
 
    /** Main method. */

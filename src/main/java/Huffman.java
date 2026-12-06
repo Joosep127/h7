@@ -1,4 +1,3 @@
-
 import java.util.*;
 
 /**
@@ -7,20 +6,60 @@ import java.util.*;
  */
 public class Huffman {
 
+   private class midPoint {
+      public midPoint left;
+      public midPoint right;
+      public int sum;
+      public String s;
+   }
+
+   private class Tree {
+      public midPoint firstNode;
+
+      Tree (midPoint firstNode) {
+         this.firstNode = firstNode;
+      }
+
+      public findLetter(midPoint node) {
+
+      }
+
+      public findLetter(byte b) {
+
+      }
+   }
+
    // TODO!!! Your instance variables here!
+   private byte[] orig;
+   private
 
    /** Constructor to build the Huffman code for a given bytearray.
     * @param original source data
     */
    Huffman (byte[] original) {
-      // TODO!!! Your constructor here!
+      orig = original;
    }
 
    /** Length of encoded data in bits. 
     * @return number of bits
     */
    public int bitLength() {
+      if ( == null) {
+         encode(orig);
+      }
+
       return 0; // TODO!!!
+   }
+
+   private void freqGen(byte[] origData) {
+      Map<Character, Integer> f = new HashMap<Character, Integer>();
+
+      for (byte c : origData) {
+         Character ch = (char) c;
+         f.put(ch, f.getOrDefault(ch, 0) + 1);
+      }
+
+      for () {}
    }
 
 
@@ -29,6 +68,7 @@ public class Huffman {
     * @return encoded data
     */
    public byte[] encode (byte [] origData) {
+      freqGen(origData);
       return null; // TODO!!!
    }
 

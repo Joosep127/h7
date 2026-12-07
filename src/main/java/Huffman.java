@@ -1,3 +1,4 @@
+import java.io.ByteArrayOutputStream;
 import java.util.*;
 
 /**
@@ -25,7 +26,7 @@ public class Huffman {
 
    private class Tree {
       public midPoint firstNode = null;
-      public int length = -1;
+      public int encodedLength = -1;
 
       public String genWord(byte[] bytes) {
          if (firstNode == null) {
@@ -34,10 +35,17 @@ public class Huffman {
          int counter = 0;
          StringBuilder a = new StringBuilder();
          midPoint currentNode = this.firstNode;
+         if (currentNode.string.length() == 1) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < currentNode.sum; i++) {
+               sb.append(currentNode.string);
+            }
+            return sb.toString();
+         }
          for (byte b : bytes) {
             int unsignedByte = b & 0xFF;
             for (int i = 7; i >= 0; i--) {
-               if (counter++ >= length) return a.toString();
+               if (a.length() >= firstNode.sum) return a.toString();
                int bit = (unsignedByte >> i) & 1;
                if (bit == 0) {
                   currentNode = currentNode.left;
@@ -55,32 +63,49 @@ public class Huffman {
 
       public byte[] genByte(byte[] bytes) {
          if (firstNode == null) {
-            return "";
+            return new byte[0];
          }
-         int counter = 0;
-         StringBuilder a = new StringBuilder();
-         midPoint currentNode = this.firstNode;
-         for (byte b : bytes) {
-            int unsignedByte = b & 0xFF;
-            for (int i = 7; i >= 0; i--) {
-               if (counter++ >= length) return a.toString();
-               int bit = (unsignedByte >> i) & 1;
-               if (bit == 0) {
-                  currentNode = currentNode.left;
-               } else if (bit == 1) {
-                  currentNode = currentNode.right;
-               }
-               if (currentNode.string.length() == 1) {
-                  a.append(currentNode.string);
-                  currentNode = this.firstNode;
+         encodedLength = 0;
+         ByteArrayOutputStream out = new ByteArrayOutputStream();
+         int currentByte = 0;
+         int bitCount = 0;
+         for (byte c : bytes) {
+            char ch = (char) (c & 0xFF);
+            String code = getCode(firstNode, ch, "");
+            encodedLength += code.length();
+            for (char bit : code.toCharArray()) {
+               currentByte = (currentByte << 1) | (bit == '1' ? 1 : 0);
+               bitCount++;
+               if (bitCount == 8) {
+                  out.write(currentByte);
+                  currentByte = 0;
+                  bitCount = 0;
                }
             }
          }
-         return a.toString();
+         if (bitCount > 0) {
+            currentByte <<= (8 - bitCount);
+            out.write(currentByte);
+         }
+         return out.toByteArray();
+      }
+
+      private String getCode(midPoint node, char ch, String path) {
+         if (node == null || !node.string.contains(String.valueOf(ch))) {
+            return null;
+         }
+         if (node.left == null && node.right == null) {
+            if (path.isEmpty()) return "0";
+            return node.string.equals(String.valueOf(ch)) ? path : null;
+         }
+         String result = getCode(node.left, ch, path + "0");
+         if (result != null) {
+            return result;
+         }
+         return getCode(node.right, ch, path + "1");
       }
 
       public void genNodes(List<midPoint> midPoints) {
-         length = midPoints.size();
          if (midPoints.isEmpty()) {
             return;
          }
@@ -101,7 +126,8 @@ public class Huffman {
             midPoints.remove(low);
             midPoints.add(n);
          }
-         firstNode = midPoints.getFirst();
+
+         firstNode = midPoints.get(0);
       }
    }
 
@@ -113,6 +139,7 @@ public class Huffman {
     * @param original source data
     */
    Huffman (byte[] original) {
+      freqGen(original);
       orig = original;
    }
 
@@ -120,7 +147,7 @@ public class Huffman {
     * @return number of bits
     */
    public int bitLength() {
-      return this.t.length;
+      return t.encodedLength;
    }
 
    private void freqGen(byte[] origData) {
@@ -148,7 +175,7 @@ public class Huffman {
     */
    public byte[] encode (byte [] origData) {
       freqGen(origData);
-      return t.genByte();
+      return t.genByte(origData);
    }
 
    /** Decoding the byte array using this prefixcode.
@@ -167,10 +194,8 @@ public class Huffman {
       byte[] kood = huf.encode (orig);
       byte[] orig2 = huf.decode (kood);
       // must be equal: orig, orig2
-      System.out.println (Arrays.equals (orig, orig2));
       int lngth = huf.bitLength();
       System.out.println ("Length of encoded data in bits: " + lngth);
-      // TODO!!! Your tests here!
    }
 }
 

@@ -2,6 +2,9 @@
 import static org.junit.Assert.*;
 import org.junit.Test;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
 /** Test class.
  * @author jaanus
  */
